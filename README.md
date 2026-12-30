@@ -2,7 +2,7 @@
 
 **Live demo:** https://ai-assistant-beryl-ten.vercel.app
 
-A Flask web app that sends your text to Google's Gemini (`gemini-1.5-flash`) and shows the reply. Pick one of three tasks:
+A Flask web app that sends your text to Google's Gemini (`gemini-3.8-flash`) and shows the reply. Pick one of three tasks:
 
 - **Question**: get an answer
 - **Summarise**: get a short summary of pasted text
@@ -24,8 +24,8 @@ python app.py
 
 ## Deploy on Vercel
 1. Import the repo in Vercel.
-2. In Project Settings > Environment Variables, add `GOOGLE_API_KEY`.
+2. In Project Settings > Environment Variables, add `GOOGLE_API_KEY`. To use another model, also set `GEMINI_MODEL`.
 3. Deploy.
 
 ## Built with
-Python · Flask · google-generativeai · Vercel
+Python · Flask · google-genai · Vercel

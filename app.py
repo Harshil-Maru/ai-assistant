@@ -1,18 +1,13 @@
 from flask import Flask, request, render_template
-import google.generativeai as genai
+from google import genai
 import os
 
 # --- SETUP ---
 app = Flask(__name__, template_folder='.')
 
-# --- SECURITY BEST PRACTICE ---
-# We have confirmed via logs that Vercel is providing this key.
-# We can now directly get the key without the extra check that was causing the crash.
-GOOGLE_API_KEY = os.environ.get("AIzaSyCSrHhPeT2X5G9_d-ptfPwRIwY6ACuluTM")
-
-# The script will now proceed directly to configuring the AI.
-# If there's an issue with the key itself, the genai library will raise a more specific error.
-genai.configure(api_key=GOOGLE_API_KEY)
+# The key comes from the environment. Never paste it into the code.
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
 
 # --- CORE AI FUNCTION ---
@@ -20,9 +15,12 @@ def get_ai_response(prompt_text):
     """
     Sends a prompt to the Gemini API and returns the generated text.
     """
+    if not GOOGLE_API_KEY:
+        print("GOOGLE_API_KEY is not set.")
+        return "The assistant is not configured yet: GOOGLE_API_KEY is missing on the server."
     try:
-        model = genai.GenerativeModel('gemini-1.5-flash')
-        response = model.generate_content(prompt_text)
+        client = genai.Client(api_key=GOOGLE_API_KEY)
+        response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt_text)
         return response.text
     except Exception as e:
         print(f"An API error occurred: {e}")
@@ -60,4 +58,4 @@ def catch_all(path):
     return render_template('index.html', response=response_text)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
